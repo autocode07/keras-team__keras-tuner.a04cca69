@@ -95,16 +95,9 @@ class DefaultHyperModel(HyperModel):
 class KerasHyperModel(HyperModel):
     """Builds and compiles a Keras Model with optional compile overrides."""
 
-    def __init__(
-        self,
-        hypermodel,
-        max_model_size=None,
-        optimizer=None,
-        loss=None,
-        metrics=None,
-        distribution_strategy=None,
-        **kwargs
-    ):
+    def __init__(self, hypermodel, max_model_size=None, optimizer=None,
+        loss=None, metrics=None, distribution_strategy=None, **kwargs):
+        """TODO: Implement this function"""
         super(KerasHyperModel, self).__init__(**kwargs)
         self.hypermodel = get_hypermodel(hypermodel)
         self.max_model_size = max_model_size
@@ -113,62 +106,42 @@ class KerasHyperModel(HyperModel):
         self.metrics = metrics
         self.distribution_strategy = distribution_strategy
 
-        self._max_fail_streak = 5
-
     def build(self, hp):
-        for i in range(self._max_fail_streak + 1):
-            # clean-up TF graph from previously stored (defunct) graph
-            keras.backend.clear_session()
-            gc.collect()
-
-            # Build a model, allowing max_fail_streak failed attempts.
-            try:
-                with maybe_distribute(self.distribution_strategy):
-                    model = self.hypermodel.build(hp)
-            except:
-                if config_module.DEBUG:
-                    traceback.print_exc()
-
-                print("Invalid model %s/%s" % (i, self._max_fail_streak))
-
-                if i == self._max_fail_streak:
-                    raise RuntimeError("Too many failed attempts to build model.")
-                continue
-
-            # Stop if `build()` does not return a valid model.
-            if not isinstance(model, keras.models.Model):
-                raise RuntimeError(
-                    "Model-building function did not return "
-                    "a valid Keras Model instance, found {}".format(model)
-                )
-
-            # Check model size.
-            size = maybe_compute_model_size(model)
-            if self.max_model_size and size > self.max_model_size:
-                print("Oversized model: {} parameters -- skipping".format(size))
-                if i == self._max_fail_streak:
-                    raise RuntimeError("Too many consecutive oversized models.")
-                continue
-            break
-
-        return self._compile_model(model)
+        """TODO: Implement this function"""
+        with maybe_distribute(self.distribution_strategy):
+            model = self.hypermodel.build(hp)
+            
+            # Check model size constraint if specified
+            if self.max_model_size is not None:
+                model_size = maybe_compute_model_size(model)
+                if model_size > self.max_model_size:
+                    # Clean up the model to free memory
+                    del model
+                    gc.collect()
+                    raise ValueError(
+                        f"Model size {model_size} exceeds max_model_size "
+                        f"{self.max_model_size}"
+                    )
+            
+            # Compile the model
+            self._compile_model(model)
+            
+            return model
 
     def _compile_model(self, model):
-        with maybe_distribute(self.distribution_strategy):
-            if self.optimizer or self.loss or self.metrics:
-                compile_kwargs = {
-                    "optimizer": model.optimizer,
-                    "loss": model.loss,
-                    "metrics": model.metrics,
-                }
-                if self.loss:
-                    compile_kwargs["loss"] = self.loss
-                if self.optimizer:
-                    compile_kwargs["optimizer"] = self.optimizer
-                if self.metrics:
-                    compile_kwargs["metrics"] = self.metrics
-                model.compile(**compile_kwargs)
-            return model
+        """TODO: Implement this function"""
+        compile_kwargs = {}
+        
+        if self.optimizer is not None:
+            compile_kwargs['optimizer'] = self.optimizer
+        if self.loss is not None:
+            compile_kwargs['loss'] = self.loss
+        if self.metrics is not None:
+            compile_kwargs['metrics'] = self.metrics
+            
+        # Only compile if we have parameters to override
+        if compile_kwargs:
+            model.compile(**compile_kwargs)
 
 
 def maybe_compute_model_size(model):
