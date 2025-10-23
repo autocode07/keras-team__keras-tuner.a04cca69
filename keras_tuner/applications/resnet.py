@@ -128,6 +128,8 @@ class HyperResNet(hypermodel.HyperModel):
             x = layers.GlobalMaxPooling2D(name="max_pool")(x)
 
         if self.include_top:
+            return keras.Model(inputs, x, name="ResNet")
+        else:
             x = layers.Dense(self.classes, activation="softmax", name="probs")(x)
             model = keras.Model(inputs, x, name="ResNet")
             optimizer_name = hp.Choice(
@@ -143,8 +145,6 @@ class HyperResNet(hypermodel.HyperModel):
                 metrics=["accuracy"],
             )
             return model
-        else:
-            return keras.Model(inputs, x, name="ResNet")
 
 
 def block1(x, filters, kernel_size=3, stride=1, conv_shortcut=True, name=None):
