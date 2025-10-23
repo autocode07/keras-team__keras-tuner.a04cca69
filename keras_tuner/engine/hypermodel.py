@@ -95,26 +95,6 @@ class DefaultHyperModel(HyperModel):
 class KerasHyperModel(HyperModel):
     """Builds and compiles a Keras Model with optional compile overrides."""
 
-    def __init__(
-        self,
-        hypermodel,
-        max_model_size=None,
-        optimizer=None,
-        loss=None,
-        metrics=None,
-        distribution_strategy=None,
-        **kwargs
-    ):
-        super(KerasHyperModel, self).__init__(**kwargs)
-        self.hypermodel = get_hypermodel(hypermodel)
-        self.max_model_size = max_model_size
-        self.optimizer = optimizer
-        self.loss = loss
-        self.metrics = metrics
-        self.distribution_strategy = distribution_strategy
-
-        self._max_fail_streak = 5
-
     def build(self, hp):
         for i in range(self._max_fail_streak + 1):
             # clean-up TF graph from previously stored (defunct) graph
