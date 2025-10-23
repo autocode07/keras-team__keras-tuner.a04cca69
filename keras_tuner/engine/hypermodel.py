@@ -154,21 +154,7 @@ class KerasHyperModel(HyperModel):
         return self._compile_model(model)
 
     def _compile_model(self, model):
-        with maybe_distribute(self.distribution_strategy):
-            if self.optimizer or self.loss or self.metrics:
-                compile_kwargs = {
-                    "optimizer": model.optimizer,
-                    "loss": model.loss,
-                    "metrics": model.metrics,
-                }
-                if self.loss:
-                    compile_kwargs["loss"] = self.loss
-                if self.optimizer:
-                    compile_kwargs["optimizer"] = self.optimizer
-                if self.metrics:
-                    compile_kwargs["metrics"] = self.metrics
-                model.compile(**compile_kwargs)
-            return model
+        pass
 
 
 def maybe_compute_model_size(model):
