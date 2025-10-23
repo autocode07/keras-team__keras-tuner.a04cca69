@@ -35,7 +35,7 @@ from . import trial as trial_lib
 Objective = collections.namedtuple("Objective", "name direction")
 
 
-class Oracle(stateful.Stateful):
+class Oracle():
     """Implements a hyperparameter optimization algorithm.
 
     Args:
