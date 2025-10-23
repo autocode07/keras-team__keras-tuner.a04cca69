@@ -185,8 +185,7 @@ def maybe_distribute(distribution_strategy):
     if distribution_strategy is None:
         yield
     else:
-        with distribution_strategy.scope():
-            yield
+        pass
 
 
 def get_hypermodel(hypermodel):
