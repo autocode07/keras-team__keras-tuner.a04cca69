@@ -230,18 +230,6 @@ class HyperImageAugment(hypermodel.HyperModel):
 
     def _build_fixedaug_layers(self, inputs, hp):
         x = inputs
-        for transform, (factor_min, factor_max) in self.transforms:
-            transform_factor = hp.Float(
-                f"factor_{transform}",
-                factor_min,
-                factor_max,
-                step=0.05,
-                default=factor_min,
-            )
-            if transform_factor == 0:
-                continue
-            transform_layer = TRANSFORMS[transform](transform_factor)
-            x = transform_layer(x)
         return x
 
     def _register_transform(self, transform_name, transform_params):
